@@ -8,6 +8,18 @@
 <style>
 *{margin:0;padding:0;box-sizing:border-box}
 body{font-family:'Microsoft YaHei','PingFang SC',sans-serif;background:#f0f2f5;color:#222}
+
+/* 密码验证层 */
+#authLayer{position:fixed;top:0;left:0;width:100%;height:100%;background:linear-gradient(135deg,#4472C4 0%,#2a4a7a 100%);z-index:9999;display:flex;align-items:center;justify-content:center}
+.auth-box{background:#fff;padding:40px 48px;border-radius:16px;box-shadow:0 20px 60px rgba(0,0,0,.3);text-align:center;min-width:320px}
+.auth-box h2{font-size:20px;color:#1a1a1a;margin-bottom:8px}
+.auth-box p{color:#888;font-size:13px;margin-bottom:24px}
+.auth-box input{width:100%;padding:12px 16px;font-size:15px;border:2px solid #e8e8e8;border-radius:10px;outline:none;margin-bottom:16px;text-align:center;letter-spacing:2px}
+.auth-box input:focus{border-color:#4472C4}
+.auth-box button{width:100%;padding:12px 24px;font-size:15px;background:#4472C4;color:#fff;border:none;border-radius:10px;cursor:pointer;transition:.2s}
+.auth-box button:hover{background:#3560a8}
+.auth-box .err{color:#f5222d;font-size:13px;margin-top:12px;display:none}
+#appContent{display:none}
 .wrap{max-width:1200px;margin:0 auto;padding:20px}
 
 .header{display:flex;align-items:center;justify-content:space-between;margin-bottom:24px;background:#fff;padding:20px 28px;border-radius:12px;box-shadow:0 2px 8px rgba(0,0,0,.06)}
@@ -70,6 +82,20 @@ tr:hover td{background:#f8f9fc}
 </head>
 <body>
 
+<!-- 密码验证层 -->
+<div id="authLayer">
+  <div class="auth-box">
+    <h2>🔒 饭团姐姐数据看板</h2>
+    <p>请输入访问密码</p>
+    <input type="password" id="authInput" placeholder="******" maxlength="20" onkeydown="if(event.key==='Enter')checkAuth()">
+    <button onclick="checkAuth()">进入看板</button>
+    <div class="err" id="authErr">密码错误，请重试</div>
+  </div>
+</div>
+
+<!-- 主应用内容 -->
+<div id="appContent">
+
 <!-- ========== 主页 ========== -->
 <div class="wrap" id="mainView">
   <div class="header">
@@ -124,6 +150,14 @@ const chShort = ['抖音验券','微信支付','支付宝','京东外卖','美�
 
 // 所有门店
 let allStores = [];
+
+// 初始化应用（密码验证后调用）
+function initApp() {
+  if (window.__appInited) return;
+  window.__appInited = true;
+  init();
+}
+
 (function init() {
   const seen = {};
   for (const dt of dates) {
@@ -291,6 +325,36 @@ function renderDetailCharts(name){
 }
 
 function esc(s){return s.replace(/'/g,"&#39;").replace(/"/g,'&quot;')}
+
+// ══════════════════════════════════════
+// 密码验证
+// ══════════════════════════════════════
+const AUTH_KEY='ftdashboard_auth';
+const AUTH_PWD='ft2024'; // 密码：ft2024
+
+function checkAuth(){
+  const input=document.getElementById('authInput').value.trim();
+  if(input===AUTH_PWD){
+    localStorage.setItem(AUTH_KEY,'1');
+    document.getElementById('authLayer').style.display='none';
+    document.getElementById('appContent').style.display='block';
+    initApp();
+  }else{
+    document.getElementById('authErr').style.display='block';
+    document.getElementById('authInput').value='';
+    document.getElementById('authInput').focus();
+  }
+}
+
+// 检查是否已登录
+if(localStorage.getItem(AUTH_KEY)==='1'){
+  document.getElementById('authLayer').style.display='none';
+  document.getElementById('appContent').style.display='block';
+  initApp();
+}else{
+  document.getElementById('authInput').focus();
+}
 </script>
+</div><!-- /appContent -->
 </body>
 </html>
